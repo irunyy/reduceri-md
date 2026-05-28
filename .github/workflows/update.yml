@@ -1,0 +1,37 @@
+name: 🔄 Обновление скидок
+
+on:
+  schedule:
+      - cron: '0 6 * * 1'
+        workflow_dispatch:
+
+        permissions:
+          contents: write
+
+          jobs:
+            update-discounts:
+                runs-on: ubuntu-latest
+                    name: Обновить каталоги и скидки
+
+                        steps:
+                              - name: 📥 Checkout
+                                      uses: actions/checkout@v4
+
+                                            - name: 🐍 Setup Python
+                                                    uses: actions/setup-python@v5
+                                                            with:
+                                                                      python-version: '3.11'
+
+                                                                            - name: 📦 Install dependencies
+                                                                                    run: pip install requests beautifulsoup4
+
+                                                                                          - name: 🕷️ Run scraper
+                                                                                                  run: python scraper.py
+
+                                                                                                        - name: 📝 Commit & Push
+                                                                                                                run: |
+                                                                                                                          git config user.name  "Reduceri Bot 🤖"
+                                                                                                                                    git config user.email "bot@reduceri-md.github.io"
+                                                                                                                                              git add index.html
+                                                                                                                                                        git diff --staged --quiet || git commit -m "🔄 Обновление скидок $(date +'%d.%m.%Y')"
+                                                                                                                                                                  git push
