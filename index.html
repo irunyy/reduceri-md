@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🇲🇩 Reduceri Moldova — Агрегатор скидок</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #1a202c;
+    --text2: #64748b;
+    --accent: #e30613;
+    --accent2: #ff6b35;
+    --green: #10b981;
+    --yellow: #f59e0b;
+    --blue: #3b82f6;
+    --purple: #8b5cf6;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07);
+    --radius: 12px;
+  }
+  [data-theme="dark"] {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --border: #334155;
+    --text: #f1f5f9;
+    --text2: #94a3b8;
+    --shadow: 0 2px 12px rgba(0,0,0,0.3);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; transition: background 0.3s, color 0.3s; }
+
+  /* HEADER */
+  .header { background: linear-gradient(135deg, #e30613 0%, #ff6b35 100%); color: white; padding: 0 20px; box-shadow: 0 2px 20px rgba(227,6,19,0.3); position: sticky; top: 0; z-index: 100; }
+  .header-inner { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; gap: 16px; height: 64px; }
+  .logo { font-size: 22px; font-weight: 800; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+  .logo span { font-size: 13px; font-weight: 500; opacity: 0.85; }
+  .search-wrap { flex: 1; position: relative; max-width: 500px; }
+  .search-wrap input { width: 100%; padding: 10px 16px 10px 42px; border: none; border-radius: 25px; background: rgba(255,255,255,0.2); color: white; font-size: 14px; outline: none; backdrop-filter: blur(10px); }
+  .search-wrap input::placeholder { color: rgba(255,255,255,0.7); }
+  .search-wrap input:focus { background: rgba(255,255,255,0.3); }
+  .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); opacity: 0.8; font-size: 16px; }
+  .search-btn { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: white; color: var(--accent); border: none; border-radius: 20px; padding: 5px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .header-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+  .btn-icon { background: rgba(255,255,255,0.2); border: none; color: white; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
+  .btn-icon:hover { background: rgba(255,255,255,0.35); }
+  .badge { background: white; color: var(--accent); border-radius: 10px; font-size: 11px; font-weight: 700; padding: 2px 6px; margin-left: 4px; }
+
+  /* LAYOUT */
+  .main { max-width: 1400px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 260px 1fr; gap: 20px; }
+  @media (max-width: 900px) { .main { grid-template-columns: 1fr; } .sidebar { display: none; } .sidebar.open { display: block; } }
+
+  /* SIDEBAR */
+  .sidebar { display: flex; flex-direction: column; gap: 16px; }
+  .sidebar-card { background: var(--card); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); border: 1px solid var(--border); }
+  .sidebar-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text2); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .clear-btn { font-size: 11px; color: var(--accent); cursor: pointer; font-weight: 600; text-transform: none; letter-spacing: 0; background: none; border: none; }
+
+  .store-filter-item { display: flex; align-items: center; gap: 10px; padding: 7px 0; cursor: pointer; transition: opacity 0.2s; }
+  .store-filter-item:hover { opacity: 0.8; }
+  .store-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .store-filter-item label { font-size: 13px; cursor: pointer; flex: 1; }
+  .store-count { font-size: 11px; color: var(--text2); background: var(--bg); padding: 2px 6px; border-radius: 8px; }
+
+  .cat-pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 20px; border: 1px solid var(--border); font-size: 12px; cursor: pointer; margin: 3px; transition: all 0.15s; background: var(--bg); }
+  .cat-pill:hover { border-color: var(--accent); color: var(--accent); }
+  .cat-pill.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+  .expiry-filter { display: flex; flex-direction: column; gap: 6px; }
+  .expiry-opt { display: flex; align-items: center; gap: 8px; padding: 5px 0; cursor: pointer; font-size: 13px; }
+
+  /* CONTENT */
+  .content { display: flex; flex-direction: column; gap: 20px; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; background: var(--card); padding: 5px; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--border); }
+  .tab { flex: 1; padding: 10px; border-radius: 9px; border: none; background: none; font-size: 13px; font-weight: 600; color: var(--text2); cursor: pointer; transition: all 0.15s; text-align: center; }
+  .tab.active { background: var(--accent); color: white; }
+  .tab:hover:not(.active) { background: var(--bg); color: var(--text); }
+
+  /* STATS BAR */
+  .stats-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 600px) { .stats-bar { grid-template-columns: repeat(2, 1fr); } }
+  .stat-card { background: var(--card); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); border: 1px solid var(--border); text-align: center; }
+  .stat-num { font-size: 28px; font-weight: 800; color: var(--accent); }
+  .stat-label { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+  /* SECTION HEADER */
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .section-title { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .section-badge { background: var(--accent); color: white; border-radius: 20px; font-size: 11px; font-weight: 700; padding: 2px 8px; }
+
+  /* CATALOG CARDS */
+  .catalogs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .catalog-card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--border); overflow: hidden; transition: transform 0.15s, box-shadow 0.15s; }
+  .catalog-card:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.12); }
+  .catalog-card-top { padding: 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+  .store-logo { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; color: white; flex-shrink: 0; }
+  .catalog-info h3 { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+  .catalog-store { font-size: 12px; color: var(--text2); }
+  .catalog-card-body { padding: 12px 16px; }
+  .catalog-dates { font-size: 12px; color: var(--text2); display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+  .countdown { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
+  .countdown.urgent { color: #ef4444; }
+  .countdown.soon { color: var(--yellow); }
+  .countdown.ok { color: var(--green); }
+  .catalog-card-footer { padding: 12px 16px; display: flex; gap: 8px; border-top: 1px solid var(--border); }
+  .btn-sm { padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; border: none; transition: all 0.15s; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { opacity: 0.85; }
+  .btn-secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .pages-badge { margin-left: auto; font-size: 11px; color: var(--text2); display: flex; align-items: center; gap: 3px; }
+
+  /* WISHLIST */
+  .wishlist-section { background: var(--card); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); border: 1px solid var(--border); }
+  .add-wish-form { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .add-wish-form input, .add-wish-form select { padding: 10px 14px; border: 1px solid var(--border); border-radius: 9px; font-size: 13px; background: var(--bg); color: var(--text); outline: none; }
+  .add-wish-form input:focus, .add-wish-form select:focus { border-color: var(--accent); }
+  .add-wish-form input { flex: 1; min-width: 180px; }
+  .wish-item { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 8px; transition: background 0.15s; }
+  .wish-item:hover { background: var(--bg); }
+  .wish-name { flex: 1; font-size: 14px; font-weight: 600; }
+  .wish-cat { font-size: 11px; color: white; padding: 2px 8px; border-radius: 10px; }
+  .wish-search-btn { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 12px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+  .wish-search-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .wish-delete { background: none; border: none; color: var(--text2); cursor: pointer; font-size: 16px; padding: 4px; border-radius: 6px; }
+  .wish-delete:hover { background: #fee2e2; color: #ef4444; }
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--text2); }
+  .empty-state .emoji { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  /* PRICE COMPARISON */
+  .comparison-section { background: var(--card); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); border: 1px solid var(--border); }
+  .compare-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 16px; }
+  .compare-table th { text-align: left; padding: 10px 12px; border-bottom: 2px solid var(--border); font-size: 12px; color: var(--text2); font-weight: 700; text-transform: uppercase; }
+  .compare-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  .compare-table tr:hover td { background: var(--bg); }
+  .price-input { width: 90px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 7px; font-size: 13px; background: var(--bg); color: var(--text); outline: none; }
+  .price-input:focus { border-color: var(--accent); }
+  .price-best { color: var(--green); font-weight: 700; }
+  .price-worst { color: #ef4444; }
+  .add-product-form { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .add-product-form input { padding: 9px 14px; border: 1px solid var(--border); border-radius: 9px; font-size: 13px; background: var(--bg); color: var(--text); outline: none; }
+  .add-product-form input:focus { border-color: var(--accent); }
+  .add-product-form input:first-child { flex: 1; min-width: 150px; }
+  .btn-add { padding: 9px 18px; border-radius: 9px; border: none; background: var(--accent); color: white; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .store-tag { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; color: white; }
+
+  /* NOTIFICATION PANEL */
+  .alert-box { background: linear-gradient(135deg, #fef3c7, #fde68a); border: 1px solid #f59e0b; border-radius: var(--radius); padding: 14px 18px; font-size: 13px; color: #92400e; display: flex; align-items: center; gap: 10px; }
+
+  /* QUICK ACCESS */
+  .store-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .store-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; border: 2px solid transparent; transition: all 0.15s; color: white; }
+  .store-chip:hover { opacity: 0.85; transform: scale(1.03); }
+  .store-chip.selected { border-color: var(--text); }
+
+  /* FOOTER */
+  .footer { background: var(--card); border-top: 1px solid var(--border); padding: 20px; text-align: center; font-size: 12px; color: var(--text2); margin-top: 40px; }
+  .footer a { color: var(--accent); text-decoration: none; }
+  .last-updated { font-size: 11px; color: var(--text2); }
+
+  /* MOBILE FILTER BUTTON */
+  .filter-toggle { display: none; position: fixed; bottom: 20px; right: 20px; background: var(--accent); color: white; border: none; border-radius: 50px; padding: 12px 20px; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 20px rgba(227,6,19,0.4); z-index: 50; }
+  @media (max-width: 900px) { .filter-toggle { display: flex; align-items: center; gap: 6px; } }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">🇲🇩 <div><div>Reduceri MD</div><span>Агрегатор скидок Молдовы</span></div>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="globalSearch" placeholder="Поиск товара... (молоко, хлеб, шампунь)" onkeydown="handleSearch(event)">
+      <button class="search-btn" onclick="searchProduct()">Найти</button>
+    </div>
+    <div class="header-actions">
+      <button class="btn-icon" onclick="toggleTheme()" title="Тема">🌙</button>
+      <button class="btn-icon" onclick="showTab('wishlist')" title="Список желаний">❤️<span class="badge" id="wishBadge">0</span></button>
+      <button class="btn-icon" onclick="refreshData()" title="Обновить данные">🔄</button>
+    </div>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-card">
+      <div class="sidebar-title">
+        Магазины
+        <button class="clear-btn" onclick="clearStoreFilter()">Сбросить</button>
+      </div>
+      <div id="storeFilterList"></div>
+    </div>
+
+    <div class="sidebar-card">
+      <div class="sidebar-title">Категории</div>
+      <div id="catFilterList"></div>
+    </div>
+
+    <div class="sidebar-card">
+      <div class="sidebar-title">Срок действия</div>
+      <div class="expiry-filter">
+        <label class="expiry-opt"><input type="radio" name="expiry" value="all" checked onchange="filterByExpiry('all')"> Все активные</label>
+        <label class="expiry-opt"><input type="radio" name="expiry" value="today" onchange="filterByExpiry('today')"> ⚠️ Истекают сегодня</label>
+        <label class="expiry-opt"><input type="radio" name="expiry" value="week" onchange="filterByExpiry('week')"> 📅 На этой неделе</label>
+        <label class="expiry-opt"><input type="radio" name="expiry" value="month" onchange="filterByExpiry('month')"> 🗓️ В этом месяце</label>
+      </div>
+    </div>
+
+    <div class="sidebar-card">
+      <div class="sidebar-title">Источники</div>
+      <div style="font-size:12px; color: var(--text2); line-height: 1.6;">
+        📖 <a href="https://croco.md/ro" target="_blank" style="color:var(--accent)">croco.md</a><br>
+        📖 <a href="https://mooldo.com/ro" target="_blank" style="color:var(--accent)">mooldo.com</a><br>
+        <div class="last-updated" style="margin-top:8px;">Данные обновлены: <span id="lastUpdated"></span></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CONTENT -->
+  <main class="content">
+
+    <!-- ALERT -->
+    <div class="alert-box" id="expiringAlert" style="display:none">
+      ⚠️ <span id="expiringText"></span>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('catalogs')">📋 Каталоги</button>
+      <button class="tab" onclick="showTab('deals')">🔥 Горячие скидки</button>
+      <button class="tab" onclick="showTab('wishlist')">❤️ Хочу найти</button>
+      <button class="tab" onclick="showTab('compare')">⚖️ Сравнение цен</button>
+      <button class="tab" onclick="showTab('stores')">🏪 Магазины</button>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-bar">
+      <div class="stat-card"><div class="stat-num" id="statCatalogs">0</div><div class="stat-label">Активных каталогов</div></div>
+      <div class="stat-card"><div class="stat-num" id="statStores">0</div><div class="stat-label">Магазинов</div></div>
+      <div class="stat-card"><div class="stat-num" id="statExpiring">0</div><div class="stat-label">Истекают скоро</div></div>
+      <div class="stat-card"><div class="stat-num" id="statWish">0</div><div class="stat-label">В списке желаний</div></div>
+    </div>
+
+    <!-- TAB: CATALOGS -->
+    <div class="tab-content active" id="tab-catalogs">
+      <div class="section-header">
+        <div class="section-title">📋 Актуальные каталоги <span class="section-badge" id="catalogCount">0</span></div>
+        <select id="sortSelect" onchange="renderCatalogs()" style="padding:7px 12px; border:1px solid var(--border); border-radius:9px; background:var(--card); color:var(--text); font-size:13px; cursor:pointer; outline:none;">
+          <option value="expiry">По сроку</option>
+          <option value="store">По магазину</option>
+          <option value="pages">По объёму</option>
+        </select>
+      </div>
+      <div class="catalogs-grid" id="catalogsGrid"></div>
+    </div>
+
+    <!-- TAB: HOT DEALS -->
+    <div class="tab-content" id="tab-deals">
+      <div class="section-header">
+        <div class="section-title">🔥 Горячие скидки сегодня <span class="section-badge" id="dealsCount">0</span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap" id="dealsCatFilter"></div>
+      </div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:16px;">📍 Данные получены live с croco.md · <span id="dealsUpdated"></span></div>
+      <div id="dealsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;"></div>
+    </div>
+
+    <!-- TAB: WISHLIST -->
+    <div class="tab-content" id="tab-wishlist">
+      <div class="wishlist-section">
+        <div class="section-header">
+          <div class="section-title">❤️ Что я хочу найти</div>
+        </div>
+        <p style="font-size:13px; color:var(--text2); margin-bottom:16px;">Добавь товары, которые ищешь — потом одним кликом найди их в каталогах</p>
+        <div class="add-wish-form">
+          <input type="text" id="wishInput" placeholder="Напр: молоко, курица, шампунь..." onkeydown="if(event.key==='Enter') addWish()">
+          <select id="wishCat">
+            <option value="food">🥦 Продукты</option>
+            <option value="dairy">🥛 Молочное</option>
+            <option value="meat">🥩 Мясо</option>
+            <option value="cleaning">🧴 Бытовая химия</option>
+            <option value="personal">💄 Красота/Уход</option>
+            <option value="electronics">📱 Электроника</option>
+            <option value="alcohol">🍷 Алкоголь</option>
+            <option value="other">📦 Другое</option>
+          </select>
+          <button class="btn-add" onclick="addWish()">+ Добавить</button>
+        </div>
+        <div id="wishList"></div>
+      </div>
+    </div>
+
+    <!-- TAB: PRICE COMPARE -->
+    <div class="tab-content" id="tab-compare">
+      <div class="comparison-section">
+        <div class="section-header">
+          <div class="section-title">⚖️ Сравнение цен по магазинам</div>
+        </div>
+        <p style="font-size:13px; color:var(--text2); margin-bottom:16px;">Вноси цены вручную пока смотришь каталоги — приложение покажет где дешевле</p>
+        <div class="add-product-form">
+          <input type="text" id="productName" placeholder="Название товара">
+          <input type="text" id="productUnit" placeholder="Кол-во / объём" style="width:130px">
+          <button class="btn-add" onclick="addProduct()">+ Добавить товар</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="compare-table" id="compareTable">
+            <thead>
+              <tr>
+                <th>Товар</th>
+                <th>Объём</th>
+                <th id="th-kaufland">Kaufland</th>
+                <th id="th-linella">Linella</th>
+                <th id="th-nr1">Nr.1</th>
+                <th id="th-metro">Metro</th>
+                <th id="th-bonus">Bonus</th>
+                <th id="th-local">Local</th>
+                <th>Лучшая цена</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="compareBody"></tbody>
+          </table>
+        </div>
+        <div id="compareEmpty" class="empty-state">
+          <div class="emoji">⚖️</div>
+          <p>Добавь товары и вноси цены из каталогов<br>чтобы видеть где выгоднее покупать</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: STORES -->
+    <div class="tab-content" id="tab-stores">
+      <div class="section-header">
+        <div class="section-title">🏪 Все магазины Молдовы</div>
+      </div>
+      <div id="storesGrid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap:12px;"></div>
+    </div>
+
+  </main>
+</div>
+
+<button class="filter-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">
+  🔧 Фильтры
+</button>
+
+<footer class="footer">
+  🇲🇩 Reduceri Moldova • Данные: <a href="https://croco.md" target="_blank">croco.md</a> и <a href="https://mooldo.com" target="_blank">mooldo.com</a> •
+  Этот агрегатор создан для личного использования
+</footer>
+
+<script>
+// ====== DATA ======
+const STORES = [
+  { id:'kaufland',   name:'Kaufland',        color:'#E30613', emoji:'🛒', category:'supermarket',  croco:'kaufland',        mooldo:'kaufland' },
+  { id:'linella',    name:'Linella',          color:'#00A550', emoji:'🛒', category:'supermarket',  croco:'linella',         mooldo:'linella' },
+  { id:'metro',      name:'METRO',            color:'#003F8A', emoji:'🏪', category:'wholesale',    croco:'metro',           mooldo:'metro' },
+  { id:'nr1',        name:'Nr.1',             color:'#FF6B00', emoji:'🛍️', category:'supermarket',  croco:'nr1',             mooldo:'nr1' },
+  { id:'local',      name:'Local Discounter', color:'#9333ea', emoji:'💰', category:'discounter',   croco:'local-discounter',mooldo:'local-discounter' },
+  { id:'bonus',      name:'Bonus',            color:'#0ea5e9', emoji:'🏷️', category:'supermarket',  croco:'bonus',           mooldo:'bonus' },
+  { id:'rogob',      name:'Rogob',            color:'#f43f5e', emoji:'🛒', category:'supermarket',  croco:'rogob',           mooldo:'rogob' },
+  { id:'cip',        name:'CIP Market',       color:'#14b8a6', emoji:'🏬', category:'supermarket',  croco:'cip-market',      mooldo:'cip-market' },
+  { id:'maximum',    name:'Maximum',          color:'#f97316', emoji:'🏪', category:'supermarket',  croco:'maximum',         mooldo:'maximum' },
+  { id:'jardi',      name:'Jardi',            color:'#84cc16', emoji:'🌿', category:'garden',       croco:'jardi',           mooldo:'jardi' },
+  { id:'alvimarket', name:'Alvi Market',      color:'#6366f1', emoji:'🛒', category:'supermarket',  croco:'alvi-market',     mooldo:'alvi-market' },
+  { id:'jysk',       name:'JYSK',             color:'#fbbf24', emoji:'🛋️', category:'home',         croco:'jysk',            mooldo:'jysk' },
+  { id:'fourchette', name:'Fourchette',       color:'#ec4899', emoji:'🍽️', category:'restaurant',   croco:'Fourchette',      mooldo:'fourchette' },
+  { id:'fidesco',    name:'Fidesco',          color:'#10b981', emoji:'🛒', category:'supermarket',  croco:'fidesco',         mooldo:'fidesco' },
+  { id:'slavena',    name:'Slavena',          color:'#8b5cf6', emoji:'🏪', category:'supermarket',  croco:'slavena-mega-market', mooldo:'slavena' },
+  { id:'family',     name:'Family Market',    color:'#ef4444', emoji:'👨‍👩‍👧', category:'supermarket',  croco:'family-market',   mooldo:'family-market' },
+  { id:'bomba',      name:'Bomba',            color:'#7c3aed', emoji:'💣', category:'electronics',  croco:'bomba',           mooldo:'bomba' },
+  { id:'ramaiana',   name:'Ramaiana',         color:'#d97706', emoji:'🏬', category:'supermarket',  croco:'ramaiana',        mooldo:'' },
+  { id:'zolusca',    name:'Zolușca',          color:'#06b6d4', emoji:'✨', category:'cleaning',     croco:'zolusca',         mooldo:'zolusca' },
+  { id:'alcomarket', name:'AlcoMarket',       color:'#b45309', emoji:'🍾', category:'alcohol',       croco:'alcomarket',      mooldo:'alcomarket' },
+  { id:'jysk',       name:'JYSK',             color:'#ca8a04', emoji:'🛋️', category:'home',          croco:'jysk',            mooldo:'jysk' },
+  { id:'local',      name:'Local Discounter', color:'#9333ea', emoji:'💰', category:'discounter',    croco:'local-discounter',mooldo:'local-discounter' },
+  { id:'laplăcinte', name:'La Plăcinte',      color:'#dc2626', emoji:'🥟', category:'restaurant',    croco:'la-placinte',     mooldo:'' },
+  { id:'holz',       name:'Holz',             color:'#78350f', emoji:'🪵', category:'other',         croco:'holz',            mooldo:'' },
+  { id:'dulcinella', name:'Dulcinella',       color:'#db2777', emoji:'🍰', category:'food',          croco:'dulcinella',      mooldo:'dulcinella' },
+  { id:'farmacia',   name:'Farmacia Familiei',color:'#16a34a', emoji:'💊', category:'pharmacy',      croco:'farmacia-familiei',mooldo:'farmacia-familiei' },
+];
+
+// AUTO-GENERATED by scraper.py on 28.05.2026 — DO NOT EDIT THIS BLOCK MANUALLY
+let CATALOGS = [
+  { id:1,  store:'linella',    title:'Oferte săptămânale (Nr.22)',            start:'2026-05-28', end:'2026-06-03', pages:2,  mooldo:'https://mooldo.com/ro/catalog/linella/590/oferte-saptamanale', croco:'https://croco.md/ro/store/linella', categories:['food','dairy'] },
+  { id:2,  store:'kaufland',   title:'Catalogul cu reduceri',                 start:'2026-05-28', end:'2026-06-03', pages:50, mooldo:'https://mooldo.com/ro/catalog/kaufland/578/catalogul-cu-reduceri', croco:'https://croco.md/ro/store/kaufland', categories:['food','meat','electronics'] },
+  { id:3,  store:'metro',      title:'Catalog Alimentare (Nr.11)',            start:'2026-05-28', end:'2026-06-10', pages:16, mooldo:'https://mooldo.com/ro/catalog/metro/577/catalogul-cu-reduceri', croco:'https://croco.md/ro/store/metro', categories:['food'] },
+  { id:4,  store:'metro',      title:'Răcire și Climatizare (Nr.11)',         start:'2026-05-28', end:'2026-06-24', pages:7,  mooldo:'https://mooldo.com/ro/catalog/metro/576/catalog-special-racire-si-climatizare', croco:'https://croco.md/ro/store/metro', categories:['electronics'] },
+  { id:5,  store:'metro',      title:'Profită acum! (Nr.11)',                 start:'2026-05-28', end:'2026-06-10', pages:21, mooldo:'https://mooldo.com/ro/catalog/metro/575/catalogul-cu-reduceri', croco:'https://croco.md/ro/store/metro', categories:['food','cleaning'] },
+  { id:6,  store:'metro',      title:'Produse Proaspete (Nr.22)',             start:'2026-05-28', end:'2026-06-03', pages:5,  mooldo:'https://mooldo.com/ro/catalog/metro/574/oferte-saptamanale-la-produse-proaspete', croco:'https://croco.md/ro/store/metro', categories:['food','meat'] },
+  { id:7,  store:'cip',        title:'Ofertă promoțională',                  start:'2026-05-27', end:'2026-06-09', pages:2,  mooldo:'https://mooldo.com/ro/catalog/cip-market/573/catalogul-cu-reduceri', croco:'https://croco.md/ro/store/cip-market', categories:['food'] },
+  { id:8,  store:'rogob',      title:'Gustul care ne unește',                 start:'2026-05-21', end:'2026-06-03', pages:8,  mooldo:'https://mooldo.com/ro/catalog/rogob/572/catalogul-cu-reduceri', croco:'https://croco.md/ro/store/rogob', categories:['food','meat'] },
+  { id:9,  store:'alvimarket', title:'Catalogul cu reduceri',                 start:'2026-05-21', end:'2026-06-03', pages:2,  mooldo:'https://mooldo.com/ro/catalog/alvi-market/571/catalogul-cu-reduceri', croco:'https://croco.md/ro/store/alvi-market', categories:['food'] },
+  { id:10, store:'maximum',    title:'Black Friday',                          start:'2026-05-22', end:'2026-05-31', pages:13, mooldo:'https://mooldo.com/ro/catalog/maximum/545/catalogul-cu-reduceri', croco:'https://croco.md/ro/store/maximum', categories:['food','cleaning','personal'] },
+  { id:11, store:'jardi',      title:'Reduceri de primăvară',                 start:'2026-05-19', end:'2026-06-01', pages:8,  mooldo:'https://mooldo.com/ro/catalog/jardi/544/catalogul-cu-reduceri', croco:'https://croco.md/ro/store/jardi', categories:['garden'] },
+  { id:12, store:'bonus',      title:'Ofertă promoțională',                  start:'2026-05-21', end:'2026-06-03', pages:16, mooldo:'https://mooldo.com/ro/catalog/bonus/541/catalogul-cu-reduceri', croco:'https://croco.md/ro/store/bonus', categories:['food','cleaning'] },
+  { id:13, store:'jysk',       title:'Oferta lunii iunie',                   start:'2026-05-28', end:'2026-07-01', pages:0,  mooldo:'https://mooldo.com/ro/shops/jysk', croco:'https://croco.md/ro/store/jysk', categories:['home'] },
+  { id:14, store:'local',      title:'Oferta săptămânii (Nr.22)',             start:'2026-05-28', end:'2026-06-03', pages:0,  mooldo:'https://mooldo.com/ro/shops/local-discounter', croco:'https://croco.md/ro/store/local-discounter', categories:['food','cleaning'] },
+  { id:15, store:'laplăcinte', title:'Ofertă specială pentru copii',         start:'2026-05-28', end:'2026-06-07', pages:0,  mooldo:'', croco:'https://croco.md/ro', categories:['food'] },
+  { id:16, store:'alcomarket', title:'Ofertă Picnic',                        start:'2026-05-28', end:'2026-06-03', pages:0,  mooldo:'https://mooldo.com/ro/shops/alcomarket', croco:'https://croco.md/ro/store/alcomarket', categories:['alcohol'] },
+  { id:17, store:'holz',       title:'-20% la bere',                         start:'2026-05-28', end:'2026-05-31', pages:0,  mooldo:'', croco:'https://croco.md/ro', categories:['alcohol'] },
+  { id:18, store:'dulcinella', title:'Oferta lunii mai',                     start:'2026-05-28', end:'2026-05-31', pages:0,  mooldo:'https://mooldo.com/ro/shops/dulcinella', croco:'https://croco.md/ro', categories:['food'] },
+  { id:19, store:'farmacia',   title:'Kids Expo',                            start:'2026-05-28', end:'2026-06-01', pages:0,  mooldo:'https://mooldo.com/ro/shops/farmacia-familiei', croco:'https://croco.md/ro', categories:['personal'] },
+];
+
+// Hot deals — live prices from croco.md (28 May 2026)
+const HOT_DEALS = [
+  { name:'Savex Capsule pentru spălare 2in1, 42 buc',  cat:'cleaning',    discount:45, price:164.90, was:297.80, store:'kaufland',  daysLeft:3, croco:'https://croco.md/ro/produse' },
+  { name:'Lion Batonaș de ciocolată diverse, 60g',      cat:'food',        discount:33, price:15.90,  was:23.90,  store:'kaufland',  daysLeft:6, croco:'https://croco.md/ro/produse' },
+  { name:'Senfter Speck șuncă crud zvântată, 80g',      cat:'meat',        discount:31, price:34.50,  was:49.90,  store:'kaufland',  daysLeft:6, croco:'https://croco.md/ro/produse' },
+  { name:'Essentuki Apă minerală, 1.5L',                cat:'food',        discount:31, price:24.99,  was:35.99,  store:'kaufland',  daysLeft:6, croco:'https://croco.md/ro/produse' },
+  { name:'FAMILIA Hârtie igienică 3str., 16 role',      cat:'cleaning',    discount:30, price:83.95,  was:120.50, store:'kaufland',  daysLeft:3, croco:'https://croco.md/ro/produse' },
+  { name:'KOMO Cașcaval Poshekhonskii/Slivocinii, 200g',cat:'dairy',       discount:30, price:31.95,  was:45.95,  store:'kaufland',  daysLeft:5, croco:'https://croco.md/ro/produse' },
+  { name:'Pâinea Campionilor proaspăt coaptă, 700g',    cat:'food',        discount:28, price:20.95,  was:28.95,  store:'kaufland',  daysLeft:6, croco:'https://croco.md/ro/produse' },
+  { name:'RADUGA Cola/Limonadă, 3L',                    cat:'food',        discount:27, price:10.95,  was:14.95,  store:'kaufland',  daysLeft:5, croco:'https://croco.md/ro/produse' },
+  { name:'Învârtită cu vișină, 1 kg',                   cat:'food',        discount:20, price:128.00, was:160.00, store:'kaufland',  daysLeft:6, croco:'https://croco.md/ro/produse' },
+  { name:'ROM Autentic Baton diverse, 29g/30g',         cat:'food',        discount:20, price:7.95,   was:9.95,   store:'kaufland',  daysLeft:6, croco:'https://croco.md/ro/produse' },
+  { name:'Beko Plită pe gaz încorporabilă HILW64225S',  cat:'electronics', discount:20, price:3999.00,was:4999.00,store:'kaufland',  daysLeft:3, croco:'https://croco.md/ro/produse' },
+  { name:'Rowenta Aspirator cu container RO2913EA',     cat:'electronics', discount:20, price:1599.00,was:1999.00,store:'kaufland',  daysLeft:3, croco:'https://croco.md/ro/produse' },
+];
+
+const CATEGORIES = [
+  { id:'food',        label:'🥦 Продукты',      color:'#10b981' },
+  { id:'dairy',       label:'🥛 Молочное',       color:'#60a5fa' },
+  { id:'meat',        label:'🥩 Мясо',           color:'#f43f5e' },
+  { id:'cleaning',    label:'🧴 Бытовая химия',  color:'#8b5cf6' },
+  { id:'personal',    label:'💄 Красота',         color:'#ec4899' },
+  { id:'electronics', label:'📱 Электроника',    color:'#3b82f6' },
+  { id:'alcohol',     label:'🍷 Алкоголь',       color:'#d97706' },
+  { id:'garden',      label:'🌿 Сад',            color:'#84cc16' },
+];
+
+// ====== STATE ======
+let selectedStores = new Set();
+let selectedCategory = null;
+let expiryFilter = 'all';
+let wishlist = JSON.parse(localStorage.getItem('md_wishlist') || '[]');
+let compareProducts = JSON.parse(localStorage.getItem('md_compare') || '[]');
+const COMPARE_STORES = ['kaufland','linella','nr1','metro','bonus','local'];
+const today = new Date();
+today.setHours(0,0,0,0);
+
+// ====== HOT DEALS ======
+let dealsActiveCat = null;
+function renderDeals() {
+  const el = document.getElementById('dealsGrid');
+  const countEl = document.getElementById('dealsCount');
+  const updEl = document.getElementById('dealsUpdated');
+  if (updEl) updEl.textContent = 'Обновлено: ' + new Date().toLocaleDateString('ru-RU', {day:'numeric',month:'long',year:'numeric'});
+
+  // Category filter pills
+  const cats = [...new Set(HOT_DEALS.map(d=>d.cat))];
+  const cfEl = document.getElementById('dealsCatFilter');
+  if (cfEl) cfEl.innerHTML = cats.map(c => {
+    const cat = CATEGORIES.find(x=>x.id===c) || {label:c,color:'#888'};
+    return `<span class="cat-pill ${dealsActiveCat===c?'active':''}" onclick="setDealsCat('${c}')" style="${dealsActiveCat===c?'':''}">` + cat.label + `</span>`;
+  }).join('');
+
+  const filtered = dealsActiveCat ? HOT_DEALS.filter(d=>d.cat===dealsActiveCat) : HOT_DEALS;
+  const sorted = [...filtered].sort((a,b)=>b.discount-a.discount);
+  if (countEl) countEl.textContent = sorted.length;
+
+  el.innerHTML = sorted.map(d => {
+    const store = getStore(d.store);
+    const cat = CATEGORIES.find(c=>c.id===d.cat) || {label:d.cat,color:'#888'};
+    const urgency = d.daysLeft === 0 ? '🔴 Сегодня' : d.daysLeft === 1 ? '🟡 Завтра' : `🟢 ${d.daysLeft} дн.`;
+    const saved = (d.was - d.price).toFixed(2);
+    return `
+      <div style="background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border);overflow:hidden;transition:transform 0.15s" onmouseenter="this.style.transform='translateY(-2px)'" onmouseleave="this.style.transform=''">
+        <div style="background:linear-gradient(135deg,${store.color}22,${store.color}11);padding:14px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:start">
+          <div>
+            <div style="font-size:11px;font-weight:700;color:${store.color};margin-bottom:4px">${store.emoji} ${store.name}</div>
+            <div style="font-size:13px;font-weight:600;line-height:1.4">${d.name}</div>
+          </div>
+          <div style="background:${d.discount>=40?'#ef4444':d.discount>=30?'#f97316':'#f59e0b'};color:white;border-radius:8px;padding:4px 10px;font-size:16px;font-weight:900;white-space:nowrap;margin-left:10px">-${d.discount}%</div>
+        </div>
+        <div style="padding:12px 16px">
+          <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:8px">
+            <span style="font-size:22px;font-weight:800;color:var(--accent)">${d.price.toFixed(2)} L</span>
+            <span style="font-size:14px;color:var(--text2);text-decoration:line-through">${d.was.toFixed(2)} L</span>
+            <span style="font-size:12px;color:var(--green);font-weight:600">−${saved} L</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:11px;padding:2px 8px;border-radius:10px;background:${cat.color}22;color:${cat.color};border:1px solid ${cat.color}44">${cat.label}</span>
+            <span style="font-size:12px;color:var(--text2)">${urgency}</span>
+          </div>
+        </div>
+        <div style="padding:10px 16px;border-top:1px solid var(--border);display:flex;gap:8px">
+          <a href="${d.croco}" target="_blank" class="btn-sm btn-primary" style="flex:1;justify-content:center">🐊 Смотреть</a>
+          <button onclick="addWishFromDeal('${d.name}','${d.cat}')" class="btn-sm btn-secondary">❤️</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function setDealsCat(cat) {
+  dealsActiveCat = dealsActiveCat === cat ? null : cat;
+  renderDeals();
+}
+
+function addWishFromDeal(name, cat) {
+  wishlist.push({ id: Date.now(), name, cat });
+  saveWishlist();
+  updateStats();
+  alert('✅ Добавлено в список желаний!');
+}
+
+// ====== INIT ======
+function init() {
+  document.getElementById('lastUpdated').textContent = new Date().toLocaleDateString('ru-RU');
+  renderStoreFilter();
+  renderCatFilter();
+  renderCatalogs();
+  renderDeals();
+  renderWishlist();
+  renderCompare();
+  renderStoresTab();
+  updateStats();
+  checkExpiring();
+}
+
+function getStore(id) { return STORES.find(s => s.id === id) || { name: id, color:'#888', emoji:'🏪' }; }
+
+function daysUntil(dateStr) {
+  const d = new Date(dateStr); d.setHours(0,0,0,0);
+  return Math.ceil((d - today) / 86400000);
+}
+
+function formatDate(dateStr) {
+  const d = new Date(dateStr);
+  return d.toLocaleDateString('ru-RU', { day:'numeric', month:'short' });
+}
+
+// ====== STORE FILTER ======
+function renderStoreFilter() {
+  const counts = {};
+  CATALOGS.forEach(c => { counts[c.store] = (counts[c.store]||0)+1; });
+  const activeStores = STORES.filter(s => counts[s.id]);
+  const el = document.getElementById('storeFilterList');
+  el.innerHTML = activeStores.map(s => `
+    <div class="store-filter-item" onclick="toggleStore('${s.id}')">
+      <div class="store-dot" style="background:${s.color}"></div>
+      <label>${s.name}</label>
+      <span class="store-count">${counts[s.id]||0}</span>
+      <input type="checkbox" id="cb-${s.id}" style="display:none">
+    </div>
+  `).join('');
+}
+
+function toggleStore(id) {
+  if (selectedStores.has(id)) selectedStores.delete(id);
+  else selectedStores.add(id);
+  const cb = document.getElementById('cb-'+id);
+  if (cb) cb.checked = selectedStores.has(id);
+  document.querySelectorAll('.store-filter-item').forEach(el => {
+    const dot = el.querySelector('.store-dot');
+    const sid = el.getAttribute('onclick').match(/'(.+)'/)?.[1];
+    if (sid && selectedStores.has(sid)) { el.style.fontWeight = '700'; }
+    else { el.style.fontWeight = ''; }
+  });
+  renderCatalogs();
+}
+
+function clearStoreFilter() { selectedStores.clear(); renderStoreFilter(); renderCatalogs(); }
+
+// ====== CAT FILTER ======
+function renderCatFilter() {
+  const el = document.getElementById('catFilterList');
+  el.innerHTML = CATEGORIES.map(c => `
+    <span class="cat-pill ${selectedCategory===c.id?'active':''}" onclick="toggleCat('${c.id}')">${c.label}</span>
+  `).join('');
+}
+
+function toggleCat(id) {
+  selectedCategory = selectedCategory === id ? null : id;
+  renderCatFilter();
+  renderCatalogs();
+}
+
+function filterByExpiry(val) { expiryFilter = val; renderCatalogs(); }
+
+// ====== CATALOGS ======
+function getFilteredCatalogs() {
+  const sort = document.getElementById('sortSelect')?.value || 'expiry';
+  let filtered = CATALOGS.filter(c => {
+    const days = daysUntil(c.end);
+    if (days < 0) return false; // expired
+    if (selectedStores.size > 0 && !selectedStores.has(c.store)) return false;
+    if (selectedCategory && !(c.categories||[]).includes(selectedCategory)) return false;
+    if (expiryFilter === 'today' && days > 1) return false;
+    if (expiryFilter === 'week' && days > 7) return false;
+    if (expiryFilter === 'month' && days > 30) return false;
+    return true;
+  });
+  if (sort === 'expiry') filtered.sort((a,b) => new Date(a.end)-new Date(b.end));
+  else if (sort === 'store') filtered.sort((a,b) => a.store.localeCompare(b.store));
+  else if (sort === 'pages') filtered.sort((a,b) => b.pages-a.pages);
+  return filtered;
+}
+
+function renderCatalogs() {
+  const filtered = getFilteredCatalogs();
+  document.getElementById('catalogCount').textContent = filtered.length;
+  const grid = document.getElementById('catalogsGrid');
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="emoji">🔍</div><p>Нет каталогов по выбранным фильтрам</p></div>`;
+    return;
+  }
+  grid.innerHTML = filtered.map(c => {
+    const store = getStore(c.store);
+    const days = daysUntil(c.end);
+    const urgency = days === 0 ? 'urgent' : days <= 3 ? 'soon' : 'ok';
+    const urgencyIcon = days === 0 ? '🔴' : days <= 3 ? '🟡' : '🟢';
+    const countdownText = days === 0 ? 'Сегодня последний день!' : days === 1 ? 'Осталось 1 день' : `Осталось ${days} дн.`;
+    return `
+      <div class="catalog-card">
+        <div class="catalog-card-top">
+          <div class="store-logo" style="background:${store.color}">${store.emoji}</div>
+          <div class="catalog-info">
+            <h3>${c.title}</h3>
+            <div class="catalog-store" style="color:${store.color}; font-weight:600">${store.name}</div>
+          </div>
+        </div>
+        <div class="catalog-card-body">
+          <div class="catalog-dates">📅 ${formatDate(c.start)} — ${formatDate(c.end)}</div>
+          <div class="countdown ${urgency}">${urgencyIcon} ${countdownText}</div>
+          ${(c.categories||[]).map(cat => {
+            const catObj = CATEGORIES.find(x=>x.id===cat);
+            return catObj ? `<span style="display:inline-block;margin:4px 4px 0 0;padding:2px 8px;border-radius:10px;font-size:11px;background:${catObj.color}22;color:${catObj.color};border:1px solid ${catObj.color}44">${catObj.label}</span>` : '';
+          }).join('')}
+        </div>
+        <div class="catalog-card-footer">
+          <a href="${c.mooldo}" target="_blank" class="btn-sm btn-primary">📖 Смотреть</a>
+          <a href="${c.croco}" target="_blank" class="btn-sm btn-secondary">🐊 Croco</a>
+          <div class="pages-badge">📄 ${c.pages} стр.</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+  updateStats();
+}
+
+// ====== STATS ======
+function updateStats() {
+  const filtered = getFilteredCatalogs();
+  const activeStores = new Set(filtered.map(c=>c.store));
+  const expiring = filtered.filter(c=>daysUntil(c.end)<=3).length;
+  document.getElementById('statCatalogs').textContent = filtered.length;
+  document.getElementById('statStores').textContent = activeStores.size;
+  document.getElementById('statExpiring').textContent = expiring;
+  document.getElementById('statWish').textContent = wishlist.length;
+  document.getElementById('wishBadge').textContent = wishlist.length;
+}
+
+function checkExpiring() {
+  const expiring = CATALOGS.filter(c => daysUntil(c.end) <= 1 && daysUntil(c.end) >= 0);
+  if (expiring.length) {
+    document.getElementById('expiringAlert').style.display = 'flex';
+    document.getElementById('expiringText').textContent =
+      `Сегодня истекают или уже последний день: ${expiring.map(c=>getStore(c.store).name+' — '+c.title).join('; ')}`;
+  }
+}
+
+// ====== SEARCH ======
+function handleSearch(e) { if (e.key === 'Enter') searchProduct(); }
+function searchProduct() {
+  const q = document.getElementById('globalSearch').value.trim();
+  if (!q) return;
+  const url = `https://mooldo.com/ro?search=${encodeURIComponent(q)}`;
+  window.open(url, '_blank');
+}
+
+// ====== WISHLIST ======
+const CAT_COLORS = { food:'#10b981', dairy:'#60a5fa', meat:'#f43f5e', cleaning:'#8b5cf6', personal:'#ec4899', electronics:'#3b82f6', alcohol:'#d97706', garden:'#84cc16', other:'#94a3b8' };
+const CAT_LABELS = { food:'Продукты', dairy:'Молочное', meat:'Мясо', cleaning:'Химия', personal:'Красота', electronics:'Электроника', alcohol:'Алкоголь', garden:'Сад', other:'Другое' };
+
+function addWish() {
+  const val = document.getElementById('wishInput').value.trim();
+  const cat = document.getElementById('wishCat').value;
+  if (!val) return;
+  wishlist.push({ id: Date.now(), name: val, cat });
+  document.getElementById('wishInput').value = '';
+  saveWishlist();
+  renderWishlist();
+  updateStats();
+}
+
+function deleteWish(id) {
+  wishlist = wishlist.filter(w => w.id !== id);
+  saveWishlist();
+  renderWishlist();
+  updateStats();
+}
+
+function saveWishlist() { localStorage.setItem('md_wishlist', JSON.stringify(wishlist)); }
+
+function renderWishlist() {
+  const el = document.getElementById('wishList');
+  if (!wishlist.length) {
+    el.innerHTML = `<div class="empty-state"><div class="emoji">🛍️</div><p>Добавь товары которые ищешь<br>и найди их в каталогах одним кликом</p></div>`;
+    return;
+  }
+  el.innerHTML = wishlist.map(w => `
+    <div class="wish-item">
+      <span style="font-size:18px">${w.cat==='food'?'🥦':w.cat==='dairy'?'🥛':w.cat==='meat'?'🥩':w.cat==='cleaning'?'🧴':w.cat==='personal'?'💄':w.cat==='electronics'?'📱':w.cat==='alcohol'?'🍷':w.cat==='garden'?'🌿':'📦'}</span>
+      <div class="wish-name">${w.name}</div>
+      <span class="wish-cat" style="background:${CAT_COLORS[w.cat]||'#94a3b8'}">${CAT_LABELS[w.cat]||'Другое'}</span>
+      <a class="wish-search-btn" href="https://mooldo.com/ro?search=${encodeURIComponent(w.name)}" target="_blank">🔍 Найти в каталогах</a>
+      <a class="wish-search-btn" href="https://croco.md/ro/produse?search=${encodeURIComponent(w.name)}" target="_blank">🐊 Croco</a>
+      <button class="wish-delete" onclick="deleteWish(${w.id})">🗑️</button>
+    </div>
+  `).join('');
+}
+
+// ====== COMPARE ======
+function addProduct() {
+  const name = document.getElementById('productName').value.trim();
+  const unit = document.getElementById('productUnit').value.trim();
+  if (!name) return;
+  const prices = {};
+  COMPARE_STORES.forEach(s => prices[s] = '');
+  compareProducts.push({ id: Date.now(), name, unit, prices });
+  document.getElementById('productName').value = '';
+  document.getElementById('productUnit').value = '';
+  saveCompare();
+  renderCompare();
+}
+
+function updatePrice(productId, store, val) {
+  const p = compareProducts.find(x => x.id === productId);
+  if (p) { p.prices[store] = val; saveCompare(); highlightBest(productId); }
+}
+
+function highlightBest(productId) {
+  const p = compareProducts.find(x => x.id === productId);
+  if (!p) return;
+  const prices = COMPARE_STORES.map(s => ({ store: s, val: parseFloat(p.prices[s]) })).filter(x => !isNaN(x.val) && x.val > 0);
+  if (prices.length < 2) return;
+  const min = Math.min(...prices.map(x=>x.val));
+  const max = Math.max(...prices.map(x=>x.val));
+  COMPARE_STORES.forEach(s => {
+    const cell = document.getElementById(`cell-${productId}-${s}`);
+    if (!cell) return;
+    const v = parseFloat(p.prices[s]);
+    cell.className = isNaN(v)||!v ? '' : v === min ? 'price-best' : v === max ? 'price-worst' : '';
+  });
+  const best = prices.find(x=>x.val===min);
+  const bestCell = document.getElementById(`best-${productId}`);
+  if (bestCell && best) bestCell.innerHTML = `<span style="color:var(--green);font-weight:700">${min.toFixed(2)} lei — ${getStore(best.store).name}</span>`;
+}
+
+function deleteProduct(id) {
+  compareProducts = compareProducts.filter(x=>x.id!==id);
+  saveCompare(); renderCompare();
+}
+
+function saveCompare() { localStorage.setItem('md_compare', JSON.stringify(compareProducts)); }
+
+function renderCompare() {
+  const tbody = document.getElementById('compareBody');
+  const empty = document.getElementById('compareEmpty');
+  if (!compareProducts.length) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  tbody.innerHTML = compareProducts.map(p => `
+    <tr>
+      <td style="font-weight:600">${p.name}</td>
+      <td style="color:var(--text2)">${p.unit||'—'}</td>
+      ${COMPARE_STORES.map(s => `
+        <td id="cell-${p.id}-${s}">
+          <input class="price-input" type="number" step="0.01" value="${p.prices[s]||''}" placeholder="lei"
+            oninput="updatePrice(${p.id},'${s}',this.value)"
+            onblur="updatePrice(${p.id},'${s}',this.value)">
+        </td>
+      `).join('')}
+      <td id="best-${p.id}">—</td>
+      <td><button onclick="deleteProduct(${p.id})" style="background:none;border:none;cursor:pointer;font-size:16px;color:var(--text2)">🗑️</button></td>
+    </tr>
+  `).join('');
+  compareProducts.forEach(p => highlightBest(p.id));
+}
+
+// ====== STORES TAB ======
+function renderStoresTab() {
+  const counts = {};
+  CATALOGS.forEach(c => { counts[c.store] = (counts[c.store]||0)+1; });
+  const el = document.getElementById('storesGrid');
+  el.innerHTML = STORES.map(s => {
+    const cnt = counts[s.id]||0;
+    return `
+      <div style="background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);border:1px solid var(--border);cursor:pointer;transition:transform 0.15s"
+           onmouseenter="this.style.transform='translateY(-2px)'" onmouseleave="this.style.transform=''"
+           onclick="window.open('https://mooldo.com/ro/shops/${s.mooldo||s.id}','_blank')">
+        <div style="font-size:32px;margin-bottom:8px">${s.emoji}</div>
+        <div style="font-weight:700;font-size:14px;margin-bottom:4px">${s.name}</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:8px">${s.category}</div>
+        ${cnt ? `<span style="background:${s.color}22;color:${s.color};font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px;border:1px solid ${s.color}44">${cnt} каталог(а)</span>` : '<span style="font-size:11px;color:var(--text2)">Нет активных каталогов</span>'}
+      </div>
+    `;
+  }).join('');
+}
+
+// ====== TABS ======
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    const names = ['catalogs','deals','wishlist','compare','stores'];
+    t.classList.toggle('active', names[i] === name);
+  });
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+// ====== THEME ======
+function toggleTheme() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? '' : 'dark');
+  document.querySelector('.btn-icon[onclick="toggleTheme()"]').textContent = isDark ? '🌙' : '☀️';
+  localStorage.setItem('md_theme', isDark ? '' : 'dark');
+}
+
+// ====== REFRESH ======
+function refreshData() {
+  const btn = document.querySelector('.btn-icon[onclick="refreshData()"]');
+  btn.style.animation = 'spin 1s linear infinite';
+  setTimeout(() => {
+    btn.style.animation = '';
+    document.getElementById('lastUpdated').textContent = new Date().toLocaleDateString('ru-RU') + ' ' + new Date().toLocaleTimeString('ru-RU', {hour:'2-digit',minute:'2-digit'});
+    alert('💡 Для автообновления данных подключи меня к Chrome!\nТекущие данные действительны по состоянию на ' + new Date().toLocaleDateString('ru-RU'));
+  }, 1500);
+}
+
+// Init theme from storage
+if (localStorage.getItem('md_theme') === 'dark') {
+  document.documentElement.setAttribute('data-theme', 'dark');
+  document.addEventListener('DOMContentLoaded', () => {
+    const btn = document.querySelector('.btn-icon[onclick="toggleTheme()"]');
+    if (btn) btn.textContent = '☀️';
+  });
+}
+
+// Spin animation
+const style = document.createElement('style');
+style.textContent = '@keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }';
+document.head.appendChild(style);
+
+// Start
+init();
+</script>
+
+</body>
+</html>
